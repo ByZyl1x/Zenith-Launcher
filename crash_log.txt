@@ -1,0 +1,15 @@
+System.IO.FileNotFoundException: The resource /Assets/avalonia-logo.ico could not be found.
+   at Avalonia.Platform.StandardAssetLoader.OpenAndGetAssembly(Uri uri, Uri baseUri)
+   at Avalonia.Platform.StandardAssetLoader.Open(Uri uri, Uri baseUri)
+   at Avalonia.Markup.Xaml.Converters.IconTypeConverter.CreateIconFromPath(ITypeDescriptorContext context, String s)
+   at Avalonia.Markup.Xaml.Converters.IconTypeConverter.ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, Object value)
+   at MinecraftLauncher.Views.MainWindow.!XamlIlPopulate(IServiceProvider, MainWindow) in C:\Users\ardic\MinecraftLauncher\Views/MainWindow.axaml:line 7
+   at MinecraftLauncher.Views.MainWindow.!XamlIlPopulateTrampoline(MainWindow)
+   at MinecraftLauncher.Views.MainWindow.InitializeComponent(Boolean loadXaml) in C:\Users\ardic\MinecraftLauncher\obj\Debug\net10.0-windows\Avalonia.Generators\Avalonia.Generators.NameGenerator.AvaloniaNameSourceGenerator\MinecraftLauncher.Views.MainWindow.g.cs:line 24
+   at MinecraftLauncher.Views.MainWindow..ctor() in C:\Users\ardic\MinecraftLauncher\Views\MainWindow.axaml.cs:line 12
+   at MinecraftLauncher.App.OnFrameworkInitializationCompleted() in C:\Users\ardic\MinecraftLauncher\App.axaml.cs:line 20
+   at Avalonia.AppBuilder.SetupUnsafe()
+   at Avalonia.AppBuilder.Setup()
+   at Avalonia.AppBuilder.SetupWithLifetime(IApplicationLifetime lifetime)
+   at Avalonia.ClassicDesktopStyleApplicationLifetimeExtensions.StartWithClassicDesktopLifetime(AppBuilder builder, String[] args, Action`1 lifetimeBuilder)
+   at MinecraftLauncher.Program.Main(String[] args) in C:\Users\ardic\MinecraftLauncher\Program.cs:line 14

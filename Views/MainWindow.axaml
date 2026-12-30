@@ -1,0 +1,590 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MinecraftLauncher.ViewModels"
+        xmlns:m="using:MinecraftLauncher.Models"
+        x:Class="MinecraftLauncher.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Zenith Launcher"
+        Width="920" Height="580"
+        WindowStartupLocation="CenterScreen"
+        SystemDecorations="None"
+        CanResize="False"
+        Background="Transparent">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="BgDarkBrush" Color="#212121" />
+        <SolidColorBrush x:Key="BgMainBrush" Color="#292929" />
+        <SolidColorBrush x:Key="CardBgBrush" Color="#323232" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#E11D48" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#BE123C" />
+        <SolidColorBrush x:Key="AccentPressedBrush" Color="#9F1239" />
+    </Window.Resources>
+
+    <Border Background="{StaticResource BgDarkBrush}" 
+            CornerRadius="14" 
+            BorderBrush="{StaticResource BgMainBrush}" 
+            BorderThickness="1" 
+            ClipToBounds="True">
+        
+        <Grid RowDefinitions="Auto, *, Auto">
+            
+            <!-- 1. BAŞLIK ÇUBUĞU -->
+            <Border Grid.Row="0" Background="{StaticResource BgDarkBrush}" Height="38" PointerPressed="TitleBar_PointerPressed" Padding="14,0,8,0">
+                <Grid ColumnDefinitions="Auto, *, Auto, Auto">
+                    <!-- ZENITH LOGO & BAŞLIK -->
+                    <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                        <Path Width="14" Height="14" 
+                              Stretch="Uniform" 
+                              Fill="{StaticResource AccentBrush}" 
+                              Data="M 2,2 L 14,2 L 14,5.2 L 7.5,11.5 L 14,11.5 L 14,14.5 L 2,14.5 L 2,11.3 L 8.5,5 L 2,5 Z" 
+                              VerticalAlignment="Center"/>
+                        
+                        <TextBlock Text="ZENITH" 
+                                   FontSize="11" 
+                                   FontWeight="Heavy" 
+                                   Foreground="#f2f3f5" 
+                                   LetterSpacing="1.5" 
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="2" Click="MinimizeButton_Click" Background="Transparent" Foreground="#949ba4" Width="34" Height="28" Padding="0" Margin="0,0,2,0" Cursor="Hand">
+                        <TextBlock Text="—" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11"/>
+                    </Button>
+                    <Button Grid.Column="3" Click="CloseButton_Click" Background="Transparent" Foreground="{StaticResource AccentBrush}" Width="34" Height="28" Padding="0" Cursor="Hand">
+                        <TextBlock Text="✕" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- 2. ANA GÖVDE -->
+            <Grid Grid.Row="1" ColumnDefinitions="240, *">
+                
+                <!-- SOL KENAR ÇUBUĞU -->
+                <Border Grid.Column="0" Background="{StaticResource BgMainBrush}" BorderBrush="#1f2023" BorderThickness="0,0,1,0">
+                    <Grid RowDefinitions="Auto, *, Auto">
+                        
+                        <!-- Profil Kartı -->
+                        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" Margin="10,10,10,6" CornerRadius="10" Padding="10">
+                            <Grid ColumnDefinitions="Auto, *, Auto">
+                                <Border Grid.Column="0" Width="42" Height="42" CornerRadius="21" Background="{StaticResource BgDarkBrush}" ClipToBounds="True" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1.5">
+                                    <Image Source="{Binding UserAvatar}" Stretch="UniformToFill"/>
+                                </Border>
+                                
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0" Spacing="2">
+                                    <TextBlock Text="{Binding Username}" FontSize="13" FontWeight="Bold" Foreground="#f2f3f5" TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <Border Width="7" Height="7" CornerRadius="3.5" 
+                                                Background="#23a55a" IsVisible="{Binding IsMicrosoftAccount}"/>
+                                        <Border Width="7" Height="7" CornerRadius="3.5" 
+                                                Background="#f0b232" IsVisible="{Binding !IsMicrosoftAccount}"/>
+                                        <TextBlock Text="{Binding Loc[Original]}" FontSize="11" Foreground="#23a55a" FontWeight="Medium" IsVisible="{Binding IsMicrosoftAccount}"/>
+                                        <TextBlock Text="{Binding Loc[Offline]}" FontSize="11" Foreground="#949ba4" FontWeight="Medium" IsVisible="{Binding !IsMicrosoftAccount}"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Button Grid.Column="2" 
+                                        Command="{Binding ToggleLanguageCommand}"
+                                        Background="{StaticResource BgDarkBrush}" 
+                                        Foreground="#f2f3f5" 
+                                        CornerRadius="6" 
+                                        Padding="6,3" 
+                                        VerticalAlignment="Top"
+                                        Cursor="Hand">
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <TextBlock Text="🌐" FontSize="10" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Loc.CurrentLanguage}" 
+                                                   FontWeight="Bold" 
+                                                   FontSize="10" 
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Sekme Butonları -->
+                        <StackPanel Grid.Row="1" Margin="10,8" Spacing="4">
+                            <!-- 0: Genel Bakış -->
+                            <Button Command="{Binding SelectTabCommand}" CommandParameter="0"
+                                    HorizontalAlignment="Stretch" Padding="12,9" CornerRadius="8" Cursor="Hand" Background="{StaticResource BgMainBrush}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="🎮" FontSize="13"/>
+                                    <TextBlock Text="{Binding Loc[Overview]}" FontSize="12" FontWeight="SemiBold" Foreground="#dbdee1"/>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- 1: Mod İndir -->
+                            <Button Command="{Binding SelectTabCommand}" CommandParameter="1"
+                                    HorizontalAlignment="Stretch" Padding="12,9" CornerRadius="8" Cursor="Hand" Background="{StaticResource BgMainBrush}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="✨" FontSize="13"/>
+                                    <TextBlock Text="{Binding Loc[ModDownload]}" FontSize="12" FontWeight="SemiBold" Foreground="#dbdee1"/>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- 2: Yüklü Modlar -->
+                            <Button Command="{Binding SelectTabCommand}" CommandParameter="2"
+                                    HorizontalAlignment="Stretch" Padding="12,9" CornerRadius="8" Cursor="Hand" Background="{StaticResource BgMainBrush}">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Text="📦" FontSize="13"/>
+                                        <TextBlock Text="{Binding Loc[InstalledMods]}" FontSize="12" FontWeight="SemiBold" Foreground="#dbdee1"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Background="{StaticResource BgDarkBrush}" CornerRadius="10" Padding="6,2">
+                                        <TextBlock Text="{Binding InstalledMods.Count}" FontSize="10" FontWeight="Bold" Foreground="#949ba4"/>
+                                    </Border>
+                                </Grid>
+                            </Button>
+
+                            <!-- 3: Ayarlar -->
+                            <Button Command="{Binding SelectTabCommand}" CommandParameter="3"
+                                    HorizontalAlignment="Stretch" Padding="12,9" CornerRadius="8" Cursor="Hand" Background="{StaticResource BgMainBrush}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="⚙" FontSize="13"/>
+                                    <TextBlock Text="{Binding Loc[Settings]}" FontSize="12" FontWeight="SemiBold" Foreground="#dbdee1"/>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- 4: Canlı Konsol -->
+                            <Button Command="{Binding SelectTabCommand}" CommandParameter="4"
+                                    HorizontalAlignment="Stretch" Padding="12,9" CornerRadius="8" Cursor="Hand" Background="{StaticResource BgMainBrush}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="📟" FontSize="13"/>
+                                    <TextBlock Text="{Binding Loc[GameConsole]}" FontSize="12" FontWeight="SemiBold" Foreground="#dbdee1"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Mods Klasörü Kısayolu -->
+                        <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" Padding="10" Margin="10,0,10,10" CornerRadius="8">
+                            <Button Command="{Binding OpenModsFolderCommand}" 
+                                    Background="{StaticResource BgMainBrush}" Foreground="#dbdee1"
+                                    CornerRadius="6" Padding="10,7" HorizontalAlignment="Stretch" Cursor="Hand">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <TextBlock Text="📁" FontSize="12"/>
+                                    <TextBlock Text="{Binding Loc[ModsFolder]}" FontSize="11" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Button>
+                        </Border>
+
+                    </Grid>
+                </Border>
+
+                <!-- SAĞ ALAN: TABCONTROL -->
+                <Border Grid.Column="1" Background="#212121" Padding="22,18">
+                    <TabControl SelectedIndex="{Binding SelectedTabIndex}" Padding="0">
+                        <TabControl.Styles>
+                            <Style Selector="TabControl /template/ ItemsPresenter#PART_ItemsPresenter">
+                                <Setter Property="IsVisible" Value="False"/>
+                            </Style>
+                        </TabControl.Styles>
+
+                        <!-- İNDEKS 0: GENEL BAKIŞ -->
+                        <TabItem Header="{Binding Loc[Overview]}">
+                            <StackPanel Spacing="12">
+                                
+                                <!-- Sunucu Durum Kartı -->
+                                <Border Background="{StaticResource BgMainBrush}" CornerRadius="10" Padding="14,12" BorderBrush="#3f4147" BorderThickness="1">
+                                    <Grid ColumnDefinitions="Auto, *, Auto">
+                                        <Border Grid.Column="0" Width="42" Height="42" CornerRadius="8" Background="{StaticResource CardBgBrush}" Margin="0,0,14,0">
+                                            <TextBlock Text="🌐" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ServerIp}" FontSize="13" FontWeight="Bold" Foreground="#f2f3f5" VerticalAlignment="Center"/>
+                                                <Border Width="8" Height="8" CornerRadius="4" 
+                                                        Background="#23a55a" IsVisible="{Binding IsServerOnline}" VerticalAlignment="Center"/>
+                                                <Border Width="8" Height="8" CornerRadius="4" 
+                                                        Background="#E11D48" IsVisible="{Binding !IsServerOnline}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding ServerPingText}" FontSize="11" Foreground="#949ba4" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            </StackPanel>
+
+                                            <TextBlock Text="{Binding ServerMotd}" FontSize="11" Foreground="#949ba4" 
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="400"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <Border Background="{StaticResource BgDarkBrush}" CornerRadius="6" Padding="10,6">
+                                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                    <TextBlock Text="👥" FontSize="11" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding ServerPlayerCount}" FontSize="11" FontWeight="Bold" Foreground="#f2f3f5" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Button Command="{Binding CheckServerStatusCommand}" 
+                                                    Background="{StaticResource CardBgBrush}" Foreground="#f2f3f5"
+                                                    CornerRadius="6" Width="32" Height="30" Padding="0" Cursor="Hand" ToolTip.Tip="Durumu Yenile">
+                                                <TextBlock Text="🔄" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock Text="{Binding Loc[StartGame]}" FontSize="14" FontWeight="Black" Foreground="#f2f3f5" LetterSpacing="0.8"/>
+                                
+                                <!-- Kullanıcı Adı Kartı -->
+                                <Border Background="{StaticResource BgMainBrush}" CornerRadius="10" Padding="12" BorderBrush="#3f4147" BorderThickness="1">
+                                    <StackPanel Spacing="5">
+                                        <TextBlock Text="{Binding Loc[PlayerName]}" Foreground="#b5bac1" FontSize="10" FontWeight="Bold"/>
+                                        <TextBox Text="{Binding Username}" 
+                                                 IsEnabled="{Binding CanEditUsername}" 
+                                                 Background="{StaticResource BgDarkBrush}" Foreground="#f2f3f5" BorderBrush="#3f4147" CornerRadius="6" Padding="10,6"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Profil (Instance) Seçimi ve Yönetimi Kartı -->
+                                <Border Background="{StaticResource BgMainBrush}" CornerRadius="10" Padding="12" BorderBrush="#3f4147" BorderThickness="1">
+                                    <StackPanel Spacing="6">
+                                        <Grid ColumnDefinitions="*, Auto">
+                                            <TextBlock Text="AKTİF OYUN PROFİLİ (INSTANCE)" Foreground="#b5bac1" FontSize="10" FontWeight="Bold"/>
+                                            <Button Grid.Column="1" Command="{Binding DeleteProfileCommand}"
+                                                    Background="Transparent" Foreground="{StaticResource AccentBrush}"
+                                                    Padding="4,0" Cursor="Hand" ToolTip.Tip="Seçili Profili Sil">
+                                                <TextBlock Text="🗑 Sil" FontSize="10" FontWeight="Bold"/>
+                                            </Button>
+                                        </Grid>
+                                        
+                                        <Grid ColumnDefinitions="*, Auto">
+                                            <ComboBox ItemsSource="{Binding Profiles}" 
+                                                      SelectedItem="{Binding SelectedProfile}" 
+                                                      IsEnabled="{Binding !IsBusy}" 
+                                                      HorizontalAlignment="Stretch" Margin="0,0,8,0"
+                                                      Background="{StaticResource BgDarkBrush}" Foreground="#f2f3f5" BorderBrush="#3f4147" CornerRadius="6" Padding="10,6">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Text="📁" FontSize="11"/>
+                                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="#f2f3f5"/>
+                                                            <TextBlock Text="{Binding Version, StringFormat='({0})'}" Foreground="#949ba4" FontSize="10"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                                <TextBox Text="{Binding NewProfileName}" Watermark="Yeni profil adı..." Width="130"
+                                                         Background="{StaticResource BgDarkBrush}" Foreground="#f2f3f5" BorderBrush="#3f4147" CornerRadius="6" Padding="8,5"/>
+                                                <Button Command="{Binding CreateProfileCommand}"
+                                                        IsEnabled="{Binding !IsBusy}"
+                                                        Background="{StaticResource AccentBrush}" Foreground="#ffffff"
+                                                        CornerRadius="6" Padding="10,6" Cursor="Hand" ToolTip.Tip="Seçili sürümle yeni profil oluştur">
+                                                    <TextBlock Text="+ Ekle" FontSize="10" FontWeight="Bold"/>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Sürüm Seçimi Kartı -->
+                                <Border Background="{StaticResource BgMainBrush}" CornerRadius="10" Padding="12" BorderBrush="#3f4147" BorderThickness="1">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{Binding Loc[MinecraftVersion]}" Foreground="#b5bac1" FontSize="10" FontWeight="Bold"/>
+                                        <Grid ColumnDefinitions="*, Auto">
+                                            <ComboBox ItemsSource="{Binding AvailableVersions}" 
+                                                      SelectedItem="{Binding SelectedVersion}" 
+                                                      IsEnabled="{Binding !IsBusy}" 
+                                                      HorizontalAlignment="Stretch" Margin="0,0,8,0"
+                                                      Background="{StaticResource BgDarkBrush}" Foreground="#f2f3f5" BorderBrush="#3f4147" CornerRadius="6" Padding="10,6"/>
+                                            <Button Grid.Column="1" Command="{Binding InstallFabricCommand}"
+                                                    IsEnabled="{Binding !IsBusy}"
+                                                    Background="{StaticResource AccentBrush}" Foreground="#ffffff"
+                                                    CornerRadius="6" Padding="12,7" Cursor="Hand">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock Text="⚡" FontSize="11"/>
+                                                    <TextBlock Text="{Binding Loc[InstallFabric]}" FontSize="10" FontWeight="Bold"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Microsoft Giriş Kartı -->
+                                <Border Background="{StaticResource BgMainBrush}" CornerRadius="10" Padding="12" BorderBrush="#3f4147" BorderThickness="1">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                            <TextBlock Text="{Binding Loc[MicrosoftAccount]}" Foreground="#f2f3f5" FontSize="11" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Loc[MicrosoftDesc]}" Foreground="#949ba4" FontSize="10"/>
+                                        </StackPanel>
+
+                                        <Button Grid.Column="1" Command="{Binding LoginMicrosoftCommand}"
+                                                IsVisible="{Binding !IsMicrosoftAccount}"
+                                                IsEnabled="{Binding !IsBusy}"
+                                                Background="{StaticResource AccentBrush}" Foreground="#ffffff"
+                                                CornerRadius="6" Padding="12,7" Cursor="Hand">
+                                            <TextBlock Text="{Binding Loc[Login]}" FontSize="10" FontWeight="Bold"/>
+                                        </Button>
+
+                                        <Button Grid.Column="1" Command="{Binding LogoutMicrosoftCommand}"
+                                                IsVisible="{Binding IsMicrosoftAccount}"
+                                                Background="#3f4147" Foreground="{StaticResource AccentBrush}"
+                                                CornerRadius="6" Padding="12,7" Cursor="Hand">
+                                            <TextBlock Text="{Binding Loc[Logout]}" FontSize="10" FontWeight="Bold"/>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </TabItem>
+
+                        <!-- İNDEKS 1: MOD İNDİR -->
+                        <TabItem Header="{Binding Loc[ModDownload]}">
+                            <Grid RowDefinitions="Auto, Auto, *">
+                                <TextBlock Grid.Row="0" Text="{Binding Loc[ModHubTitle]}" FontSize="15" FontWeight="Black" Foreground="#f2f3f5" LetterSpacing="0.8" Margin="0,0,0,10"/>
+
+                                <Border Grid.Row="1" Background="{StaticResource BgMainBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,12" BorderBrush="#3f4147" BorderThickness="1">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBox Grid.Column="0" Text="{Binding ModSearchQuery}" 
+                                                 Watermark="{Binding Loc[SearchPlaceholder]}"
+                                                 Background="{StaticResource BgDarkBrush}" Foreground="#f2f3f5" BorderBrush="#3f4147" CornerRadius="6" Padding="10,7" Margin="0,0,8,0"/>
+                                        <Button Grid.Column="1" Command="{Binding SearchModsCommand}"
+                                                IsEnabled="{Binding !IsBusy}"
+                                                Background="{StaticResource AccentBrush}" Foreground="#ffffff" CornerRadius="6" Padding="16,7" Cursor="Hand">
+                                            <TextBlock Text="{Binding Loc[SearchButton], StringFormat='🔍 {0}'}" FontWeight="Bold" FontSize="12"/>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+
+                                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding ModSearchResults}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="m:ModSearchResultItem">
+                                                <Border Background="{StaticResource BgMainBrush}" BorderBrush="#383a40" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,4,10">
+                                                    <Grid ColumnDefinitions="Auto, *, Auto">
+                                                        <Border Grid.Column="0" Width="44" Height="44" CornerRadius="8" Background="{StaticResource BgDarkBrush}" ClipToBounds="True" Margin="0,0,12,0">
+                                                            <Image Source="{Binding IconBitmap}" Stretch="UniformToFill"/>
+                                                        </Border>
+
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold" Foreground="#f2f3f5"/>
+                                                                <TextBlock Text="{Binding Author, StringFormat='by {0}'}" FontSize="11" Foreground="#949ba4" VerticalAlignment="Center"/>
+                                                            </StackPanel>
+                                                            <TextBlock Text="{Binding Description}" FontSize="11" Foreground="#949ba4" 
+                                                                       TextTrimming="CharacterEllipsis" MaxWidth="380"/>
+                                                            <TextBlock Text="{Binding Downloads, StringFormat='📥 {0:N0} indirme'}" FontSize="10" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
+                                                        </StackPanel>
+
+                                                        <Panel Grid.Column="2" VerticalAlignment="Center">
+                                                            <Button Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).InstallModItemCommand}"
+                                                                    CommandParameter="{Binding}"
+                                                                    IsVisible="{Binding !IsInstalled}"
+                                                                    IsEnabled="{Binding !IsDownloading}"
+                                                                    Background="{StaticResource AccentBrush}" Foreground="#ffffff"
+                                                                    CornerRadius="6" Padding="14,8" Cursor="Hand">
+                                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                    <TextBlock Text="📥" FontSize="11" VerticalAlignment="Center"/>
+                                                                    <TextBlock Text="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).Loc[Download]}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                                                </StackPanel>
+                                                            </Button>
+
+                                                            <Border IsVisible="{Binding IsInstalled}"
+                                                                    Background="{StaticResource BgDarkBrush}" BorderBrush="#23a55a" BorderThickness="1"
+                                                                    CornerRadius="6" Padding="12,7">
+                                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                    <TextBlock Text="✔" Foreground="#23a55a" FontSize="11" FontWeight="Bold"/>
+                                                                    <TextBlock Text="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).Loc[Installed]}" Foreground="#23a55a" FontSize="11" FontWeight="Bold"/>
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </Panel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </TabItem>
+
+                        <!-- İNDEKS 2: YÜKLÜ MODLAR -->
+                        <TabItem Header="{Binding Loc[InstalledMods]}">
+                            <Grid RowDefinitions="Auto, *">
+                                <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Loc[InstalledTitle]}" FontSize="16" FontWeight="Black" Foreground="#f2f3f5" LetterSpacing="0.8"/>
+                                        <TextBlock Text="{Binding Loc[InstalledDesc]}" Foreground="#949ba4" FontSize="11"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Command="{Binding RefreshModsListCommand}" 
+                                            Background="{StaticResource BgMainBrush}" Foreground="#dbdee1" BorderBrush="#3f4147" BorderThickness="1"
+                                            FontSize="11" Padding="10,6" CornerRadius="6" Cursor="Hand">
+                                        <TextBlock Text="{Binding Loc[Refresh], StringFormat='🔄 {0}'}"/>
+                                    </Button>
+                                </Grid>
+
+                                <ScrollViewer Grid.Row="1" Height="360" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding InstalledMods}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="m:ModItem">
+                                                <Border Background="{StaticResource BgMainBrush}" BorderBrush="#383a40" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,4,8">
+                                                    <Grid ColumnDefinitions="Auto, *, Auto">
+                                                        <TextBlock Grid.Column="0" Text="📦" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding FileName}" Foreground="#f2f3f5" FontSize="12" FontWeight="Medium"
+                                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                        <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsEnabled}" 
+                                                                      Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).ToggleModCommand}"
+                                                                      CommandParameter="{Binding}"
+                                                                      OnContent="" OffContent="" Margin="0" MinWidth="0" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </TabItem>
+
+                        <!-- İNDEKS 3: AYARLAR -->
+                        <TabItem Header="{Binding Loc[Settings]}">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel Spacing="16">
+                                    <TextBlock Text="{Binding Loc[SettingsTitle]}" FontSize="16" FontWeight="Black" Foreground="#f2f3f5" LetterSpacing="0.8"/>
+
+                                    <!-- Sunucu IP Ayarı -->
+                                    <Border Background="{StaticResource BgMainBrush}" CornerRadius="10" Padding="16" BorderBrush="#3f4147" BorderThickness="1">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="ÖZEL SUNUCU ADRESİ" Foreground="#b5bac1" FontSize="11" FontWeight="Bold"/>
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <TextBox Grid.Column="0" 
+                                                         Text="{Binding ServerIp}" 
+                                                         Watermark="Örn: play.hypixel.net"
+                                                         Background="{StaticResource BgDarkBrush}" Foreground="#f2f3f5" 
+                                                         BorderBrush="#3f4147" CornerRadius="6" Padding="10,8" Margin="0,0,8,0"/>
+                                                
+                                                <Button Grid.Column="1" 
+                                                        Command="{Binding CheckServerStatusCommand}"
+                                                        Background="{StaticResource AccentBrush}" Foreground="#ffffff" 
+                                                        FontSize="11" FontWeight="Bold" Padding="14,8" CornerRadius="6" Cursor="Hand">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Text="🔄" FontSize="11"/>
+                                                        <TextBlock Text="Kontrol Et"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- JVM PERFORMANS KARTI -->
+        <Border Background="{StaticResource BgSecondaryBrush}" CornerRadius="10" Padding="16" BorderBrush="#3f4147" BorderThickness="1">
+            <Grid ColumnDefinitions="*, Auto">
+                <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Loc[JvmOptTitle]}" Foreground="#b5bac1" FontSize="12" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding Loc[JvmOptDesc]}" Foreground="#949ba4" FontSize="11" TextWrapping="Wrap"/>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" 
+                              IsChecked="{Binding UsePerformanceFlags}" 
+                              IsEnabled="{Binding !IsBusy}"
+                              OnContent="" OffContent="" 
+                              Margin="16,0,0,0" MinWidth="0" 
+                              VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+                                    
+                                    <!-- Dizin Ayarı -->
+                                    <Border Background="{StaticResource BgMainBrush}" CornerRadius="10" Padding="16" BorderBrush="#3f4147" BorderThickness="1">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="{Binding Loc[GameDirTitle]}" Foreground="#b5bac1" FontSize="11" FontWeight="Bold"/>
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <Border Background="{StaticResource BgDarkBrush}" BorderBrush="#3f4147" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,8,0">
+                                                    <TextBlock Text="{Binding GameDirectoryPath}" Foreground="#dbdee1" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <Button Grid.Column="1" Command="{Binding ChangeGameDirectoryCommand}" 
+                                                        IsEnabled="{Binding !IsBusy}"
+                                                        Background="{StaticResource AccentBrush}" Foreground="#ffffff" FontSize="11" FontWeight="Bold" Padding="14,8" CornerRadius="6" Cursor="Hand">
+                                                    <TextBlock Text="{Binding Loc[Browse]}"/>
+                                                </Button>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Loc[GameDirDesc]}" Foreground="#949ba4" FontSize="10"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- RAM Ayarı -->
+                                    <Border Background="{StaticResource BgMainBrush}" CornerRadius="10" Padding="16" BorderBrush="#3f4147" BorderThickness="1">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <TextBlock Text="{Binding Loc[RamTitle]}" Foreground="#b5bac1" FontSize="11" FontWeight="Bold"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding AllocatedRamMb, StringFormat='{}{0} MB'}" Foreground="{StaticResource AccentBrush}" FontSize="12" FontWeight="Bold"/>
+                                            </Grid>
+                                            <Slider Minimum="2048" Maximum="12288" Value="{Binding AllocatedRamMb}" 
+                                                    TickFrequency="1024" IsSnapToTickEnabled="True"
+                                                    IsEnabled="{Binding !IsBusy}" Foreground="{StaticResource AccentBrush}"/>
+                                            <TextBlock Text="{Binding Loc[RamDesc]}" Foreground="#949ba4" FontSize="10"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+                         
+
+
+
+                        <!-- İNDEKS 4: CANLI OYUN KONSOLU -->
+                        <TabItem Header="{Binding Loc[GameConsole]}">
+                            <Grid RowDefinitions="Auto, *">
+                                <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Loc[ConsoleTitle]}" FontSize="15" FontWeight="Black" Foreground="#f2f3f5" LetterSpacing="0.8"/>
+                                        <TextBlock Text="{Binding Loc[ConsoleDesc]}" Foreground="#949ba4" FontSize="11"/>
+                                    </StackPanel>
+                                    
+                                    <Button Grid.Column="1" Command="{Binding ClearLogsCommand}"
+                                            Background="{StaticResource BgMainBrush}" Foreground="#dbdee1" BorderBrush="#3f4147" BorderThickness="1"
+                                            FontSize="11" Padding="10,6" CornerRadius="6" Cursor="Hand">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="🗑" FontSize="11"/>
+                                            <TextBlock Text="{Binding Loc[ClearLogs]}"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <Border Grid.Row="1" Background="#111214" CornerRadius="8" BorderBrush="#2e3035" BorderThickness="1" Padding="10">
+                                    <ScrollViewer x:Name="ConsoleScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                        <ItemsControl ItemsSource="{Binding GameLogs}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding}" 
+                                                               FontFamily="Consolas, Cascadia Code, monospace" 
+                                                               FontSize="11" 
+                                                               Foreground="#3ba55d" 
+                                                               TextWrapping="Wrap"
+                                                               Margin="0,1"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Border>
+                            </Grid>
+                        </TabItem>
+
+                    </TabControl>
+                </Border>
+            </Grid>
+
+            <!-- 3. ALT BİLGİ & ÇALIŞTIRMA ÇUBUĞU -->
+            <Border Grid.Row="2" Background="{StaticResource BgDarkBrush}" Padding="20,12" BorderBrush="#1f2023" BorderThickness="0,1,0,0">
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0" Spacing="6">
+                        <TextBlock Text="{Binding StatusText}" Foreground="#dbdee1" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                        <ProgressBar Minimum="0" Maximum="100" 
+                                     Value="{Binding ProgressPercentage}" 
+                                     IsVisible="{Binding IsBusy}" 
+                                     Height="5" 
+                                     Foreground="{StaticResource AccentBrush}" 
+                                     Background="{StaticResource CardBgBrush}" 
+                                     CornerRadius="2.5"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="1" 
+                            Command="{Binding LaunchGameCommand}" 
+                            IsEnabled="{Binding !IsBusy}"
+                            Background="{StaticResource AccentBrush}" Foreground="#ffffff" 
+                            FontWeight="Heavy" FontSize="14"
+                            Padding="36,10" CornerRadius="8" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="▶" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Loc[Play]}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Border>
+</Window>
