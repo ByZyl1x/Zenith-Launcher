@@ -45,7 +45,7 @@ Projeyi kendiniz derlemek isterseniz bilgisayarınızda **.NET 10 SDK** kurulu o
 
 ```powershell
 # Depoyu klonlayın
-git clone [https://github.com/KULLANICI_ADIN/Zenith-Launcher.git](https://github.com/KULLANICI_ADIN/Zenith-Launcher.git)
+git clone [https://github.com/ByZyl1x/Zenith-Launcher.git](https://github.com/ByZyl1x/Zenith-Launcher.git)
 cd Zenith-Launcher
 
 # Geliştirme modunda çalıştırın
